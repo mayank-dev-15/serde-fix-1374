@@ -3039,6 +3039,20 @@ mod content {
         {
             Ok(())
         }
+
+        fn visit_map<M>(self, mut access: M) -> Result<(), M::Error>
+        where
+            M: MapAccess<'de>,
+        {
+            // Unit variant only matches empty map. This is needed for
+            // flattened untagged enums with a unit variant where the
+            // remaining fields produce an empty Content::Map.
+            if tri!(access.next_entry::<IgnoredAny, IgnoredAny>()).is_some() {
+                Err(de::Error::invalid_type(Unexpected::Map, &self))
+            } else {
+                Ok(())
+            }
+        }
     }
 }
 
